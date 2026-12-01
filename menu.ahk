@@ -143,7 +143,9 @@ MenuRender(labels, title, hint, editing) {
     src := Buffer(8, 0)
     blend := Buffer(4), NumPut("uchar", 0, "uchar", 0, "uchar", 255, "uchar", 1, blend)   ; piksel bazlı saydamlık
     DllCall("UpdateLayeredWindow", "ptr", knobMenu.Hwnd, "ptr", 0, "ptr", pt, "ptr", sz, "ptr", hdc, "ptr", src, "uint", 0, "ptr", blend, "uint", 2)
-    DllCall("ShowWindow", "ptr", knobMenu.Hwnd, "int", 4)   ; SW_SHOWNOACTIVATE: odağı çalmaz
+    ; Her açılışta en üste geri koy: sonradan açılan "her zaman üstte" pencereler (oyun, sistem araçları,
+    ; diğer uygulamalar) menüyü arkada bırakmasın. HWND_TOPMOST + NOMOVE|NOSIZE|NOACTIVATE|SHOWWINDOW
+    DllCall("SetWindowPos", "ptr", knobMenu.Hwnd, "ptr", -1, "int", 0, "int", 0, "int", 0, "int", 0, "uint", 0x53)
 
     DllCall("gdiplus\GdipDeleteGraphics", "ptr", g)
     DllCall("SelectObject", "ptr", hdc, "ptr", obm)
